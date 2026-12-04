@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+    <title>该休息了</title>
+    <link rel="stylesheet" href="end-reminder.css" />
+  </head>
+  <body>
+    <div class="scrim" id="scrim">
+      <div class="card" role="dialog" aria-modal="true">
+        <div class="brand">Schedule</div>
+        <h1 id="headline">该休息了</h1>
+        <p class="message" id="message"></p>
+        <div class="event" id="eventTitle"></div>
+        <div class="time" id="eventTime"></div>
+        <button class="btn" id="dismissBtn">知道了</button>
+      </div>
+    </div>
+    <script src="end-reminder.js"></script>
+  </body>
+</html>

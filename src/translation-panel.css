@@ -1,0 +1,34 @@
+
+/* Translation shares the library palette; it never changes the reading canvas. */
+#openTranslation { flex: none; }
+.on-translation .lib-top { height: 44px; }
+.on-translation .lib-top .sort { display: none; }
+#translationSlot { flex: 1; min-height: 0; overflow: auto; color: var(--ink); }
+#translationSlot :is(button, input, textarea, summary) { -webkit-app-region: no-drag; }
+.tr-wrap { max-width: 880px; margin-inline: auto; padding: 16px clamp(18px, 4vw, 48px) 42px; display: grid; gap: 16px; }
+.tr-heading { display: flex; align-items: start; justify-content: space-between; gap: 14px; }
+.tr-heading h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; margin: 0; }
+.tr-heading p { margin: 6px 0 0; color: var(--ink-3); }
+.tr-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--wash); }
+.tr-card :is(label, summary) { font-weight: 600; }
+.tr-card summary { cursor: pointer; }
+.tr-card summary .tr-hint { margin-inline-start: 8px; font-weight: 400; }
+.tr-card label { display: block; margin: 0 0 6px; }
+.tr-card :is(input, textarea) { display: block; width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 7px; padding: 9px 10px; background: var(--chrome-surface); color: var(--ink); font: inherit; }
+:root[data-theme='dusk'] .tr-card :is(input, textarea) { background: var(--paper); }
+.tr-card textarea { resize: vertical; line-height: 1.55; }
+.tr-card :is(input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.tr-hint { font-size: 0.85em; color: var(--ink-3); }
+.tr-card p.tr-hint { margin: 6px 0 0; line-height: 1.55; }
+.tr-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px 14px; margin: 14px 0; }
+#trApiForm { padding-top: 14px; }
+.tr-output { border-top: 1px solid var(--line); margin-top: 14px; }
+.tr-output .tr-actions { justify-content: space-between; }
+#trResult, .tr-status { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+#trResult { margin-top: 6px; }
+.tr-status { margin: 10px 0 0; }
+.tr-status:empty { display: none; }
+.tr-rules ul { padding-inline-start: 21px; margin: 10px 0 0; line-height: 1.65; }
+#translationSlot button:disabled { cursor: default; opacity: 0.55; }
+

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: schedule-background:; script-src 'self'" />
+    <title>kzA的日程</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="paper-lavender.css" />
+  </head>
+  <body class="embedded-schedule" data-theme-pending>
+    <div class="wallpaper" id="wallpaper" aria-hidden="true" hidden></div>
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <button class="icon-btn menu-btn" id="menuBtn" title="设置" aria-label="设置" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <div class="brand-title">日程</div>
+        <div class="today-tile" title="今天">
+          <span class="today-day" id="todayDay">17</span>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="pill today-btn" id="todayBtn">今天</button>
+        <button class="icon-btn arrow" id="prevBtn" title="上一周">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button class="icon-btn arrow" id="nextBtn" title="下一周">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+
+      <div class="title-group">
+        <div class="month-row" id="monthRow">
+          <span id="monthLabel">2026年10月</span>
+        </div>
+        <div class="lunar-month" id="lunarMonth">农历九月</div>
+      </div>
+
+      <div class="tools">
+        <button class="icon-btn" id="searchBtn" title="搜索 (Ctrl+F)">
+          <svg viewBox="0 0 24 24" class="icon"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        </button>
+        <button class="pill week-pill" id="weekPill">
+          周
+          <svg viewBox="0 0 24 24" class="caret"><path d="M7 10l5 5 5-5" /></svg>
+        </button>
+        <div class="segmented" id="viewSwitch">
+          <button data-view="calendar" class="active" title="日历视图">
+            <svg viewBox="0 0 24 24" class="icon"><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" /></svg>
+          </button>
+          <button data-view="list" title="清单视图">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M4 7l2 2 3.5-3.5M4 16l2 2 3.5-3.5M12 7.5h8M12 16.5h8" /></svg>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <div class="search-bar" id="searchBar" hidden>
+      <svg viewBox="0 0 24 24" class="icon"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+      <input id="searchInput" type="text" placeholder="搜索本周日程标题，按 Esc 关闭" />
+      <button class="icon-btn" id="searchClose" title="关闭">✕</button>
+    </div>
+
+    <div class="month-picker" id="monthPicker" hidden>
+      <div class="mp-head">
+        <span id="mpTitle">2026年10月</span>
+        <div class="mp-nav">
+          <button id="mpPrev" type="button" title="上个月">‹</button>
+          <button id="mpNext" type="button" title="下个月">›</button>
+        </div>
+      </div>
+      <div class="mp-weekdays">
+        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+      </div>
+      <div class="mp-grid" id="mpGrid"></div>
+    </div>
+
+    <div class="quick-create" id="quickCreate" hidden>
+      <button class="qc-close" id="qcClose" title="取消创建">✕</button>
+      <input class="qc-title" id="qcTitle" type="text" maxlength="80" placeholder="添加标题" />
+
+      <button class="qc-line qc-time-line" id="qcTimeLine" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+        <span id="qcTimeText"></span>
+      </button>
+
+      <div class="qc-time-editor" id="qcTimeEditor" hidden>
+        <input id="qcDate" type="date" />
+        <input id="qcStart" type="time" step="60" />
+        <input id="qcEnd" type="time" step="60" />
+      </div>
+
+      <div class="qc-line qc-remind-row">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6" /><path d="M10 19a2 2 0 0 0 4 0" /></svg>
+        <span class="qc-label">提醒</span>
+        <div class="qc-remind-wrap">
+          <button class="qc-remind-trigger" id="qcRemindBtn" type="button">
+            <span id="qcRemindLabel">5 分钟前</span>
+            <svg class="qc-caret" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" /></svg>
+          </button>
+          <div class="qc-remind-menu" id="qcRemindMenu" hidden>
+            <button type="button" data-value="none">不提醒</button>
+            <button type="button" data-value="0">活动开始时</button>
+            <button type="button" data-value="3">3 分钟前</button>
+            <button type="button" data-value="5">5 分钟前</button>
+            <button type="button" data-value="10">10 分钟前</button>
+            <button type="button" data-value="15">15 分钟前</button>
+            <button type="button" data-value="30">30 分钟前</button>
+            <button type="button" data-value="60">1 小时前</button>
+            <button type="button" data-value="1440">1 天前</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="event-color-field">
+          <span>颜色</span>
+          <select id="qcColor">
+            <option value="lilac">紫色</option>
+            <option value="mist">雾蓝</option>
+            <option value="pine">松绿</option>
+            <option value="amber">琥珀</option>
+          </select>
+        </label>
+      <div class="qc-foot">
+        <button class="btn primary qc-save" id="qcSave">保存</button>
+      </div>
+    </div>
+
+    <main class="calendar" id="calendarView">
+      <div class="cal-head" id="calHead">
+        <div class="gutter-head">
+          <button class="add-btn" id="addBtn" title="新建日程 (Ctrl+N)">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+          <span>GMT+08</span>
+        </div>
+      </div>
+      <div class="cal-body" id="calBody">
+        <div class="cal-inner" id="calInner"></div>
+      </div>
+    </main>
+
+    <main class="list-view" id="listView" hidden></main>
+
+    <div class="modal-backdrop" id="modalBackdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true">
+        <div id="eventDetail" hidden>
+          <div class="detail-actions">
+            <button class="icon-btn" id="detailEditBtn" title="编辑">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M4 20h4L18.5 9.5l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>
+            </button>
+            <button class="icon-btn" id="detailDeleteBtn" title="删除">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" /></svg>
+            </button>
+            <button class="icon-btn" id="detailCloseBtn" title="关闭">✕</button>
+          </div>
+          <div class="detail-head">
+            <span class="detail-dot"></span>
+            <div class="detail-title" id="detailTitle"></div>
+          </div>
+          <div class="detail-time" id="detailTime"></div>
+          <div class="detail-remind-wrap" id="detailRemindWrap">
+            <button class="detail-remind" id="detailRemindBtn" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6" /><path d="M10 19a2 2 0 0 0 4 0" /></svg>
+              <span id="detailRemind"></span>
+              <svg class="detail-caret" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" /></svg>
+            </button>
+            <div class="qc-remind-menu detail-remind-menu" id="detailRemindMenu" hidden>
+              <button type="button" data-value="none">不提醒</button>
+              <button type="button" data-value="0">活动开始时</button>
+              <button type="button" data-value="3">3 分钟前</button>
+              <button type="button" data-value="5">5 分钟前</button>
+              <button type="button" data-value="10">10 分钟前</button>
+              <button type="button" data-value="15">15 分钟前</button>
+              <button type="button" data-value="30">30 分钟前</button>
+              <button type="button" data-value="60">1 小时前</button>
+              <button type="button" data-value="1440">1 天前</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="eventEdit">
+          <div class="modal-head">
+            <span id="modalTitle">新建日程</span>
+            <button class="icon-btn" id="modalClose" title="关闭">✕</button>
+          </div>
+          <label class="field">
+            <span>标题</span>
+            <input id="evTitle" type="text" maxlength="80" placeholder="要做什么？" />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>日期</span>
+              <input id="evDate" type="date" />
+            </label>
+            <label class="field">
+              <span>开始</span>
+              <input id="evStart" type="time" step="60" />
+            </label>
+            <label class="field">
+              <span>结束</span>
+              <input id="evEnd" type="time" step="60" />
+            </label>
+          </div>
+          <label class="event-color-field">
+          <span>颜色</span>
+          <select id="evColor">
+            <option value="lilac">紫色</option>
+            <option value="mist">雾蓝</option>
+            <option value="pine">松绿</option>
+            <option value="amber">琥珀</option>
+          </select>
+        </label>
+          <div class="form-error" id="formError" hidden></div>
+          <div class="modal-foot">
+            <button class="btn danger" id="deleteBtn">删除</button>
+            <div class="spacer"></div>
+            <button class="btn ghost" id="cancelBtn">取消</button>
+            <button class="btn primary" id="saveBtn">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+      <div class="settings-panel">
+        <header class="settings-heading">
+          <h2 id="settingsTitle">设置</h2>
+          <button class="icon-btn settings-close" id="closeSettings" type="button" aria-label="关闭设置" title="关闭设置">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <section class="settings-section" aria-labelledby="backgroundTitle">
+          <h3 id="backgroundTitle">背景</h3>
+          <div class="settings-background">
+            <div class="settings-preview" aria-hidden="true">
+              <img id="currentBackground" alt="" hidden />
+            </div>
+            <div class="settings-background-info">
+              <p class="settings-caption">当前背景</p>
+              <p class="settings-background-name" id="backgroundName">深紫渐变</p>
+              <div class="settings-actions">
+                <button class="settings-btn settings-primary" id="pickBackground" type="button">选择图片</button>
+                <button class="settings-btn" id="restoreBackground" type="button" disabled>恢复默认</button>
+              </div>
+            </div>
+          </div>
+          <p class="settings-error" id="backgroundError" role="alert" hidden></p>
+          <div class="settings-gallery" id="backgroundGallery" hidden>
+            <p class="settings-caption" id="backgroundHistoryLabel">用过的图片</p>
+            <div class="settings-history" id="backgroundHistory" role="group" aria-labelledby="backgroundHistoryLabel"></div>
+          </div>
+        </section>
+        <section class="settings-section" aria-labelledby="notifyTitle">
+          <h3 id="notifyTitle">提醒</h3>
+          <label class="settings-row">
+            <span>本机提醒</span>
+            <input class="settings-switch" type="checkbox" role="switch" id="setNotify" />
+          </label>
+          <label class="settings-row">
+            <span>默认提前提醒</span>
+            <span class="settings-number">
+              <input type="number" id="setLead" min="0" max="120" step="1" />
+              <span>分钟</span>
+            </span>
+          </label>
+        </section>
+
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

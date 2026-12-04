@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en" data-theme="linen">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' file: blob: data:; script-src 'self' file:; style-src 'self' file: blob: data: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data: blob: aion-font:; frame-src 'self' file: blob: about:; media-src blob: data:;"
+  />
+  <title>k</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="translation-panel.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- ============ LIBRARY ============ -->
+  <section id="library" class="view is-active">
+    <aside class="sidebar">
+      <div class="brand drag">
+        <span class="brand-name">kzA</span><span class="brand-sub">Books</span>
+      </div>
+
+      <nav class="nav" id="nav"></nav>
+      <button class="nav-item" id="openSchedule" aria-controls="scheduleSlot">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5h6"/></svg>
+        <span class="label">Schedule</span>
+      </button>
+
+      <button class="nav-item" id="openTranslation" aria-controls="translationSlot" translate="no">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M9 3v3m4 0c-1 4-4 7-9 10m2-8c1 3 3 5 6 7m1 6 4-10 4 10m-6.5-3.5h5"/></svg>
+        <span class="label">翻译</span>
+      </button>
+
+      <div class="goal-row" id="goalRow" hidden></div>
+      <div class="sidebar-foot">
+        <button class="ghost-btn" id="openStats"></button>
+        <button class="ghost-btn" id="openCommonplace"></button>
+        <button class="ghost-btn" id="openSettings"></button>
+        <button class="ghost-btn" id="addBooks"></button>
+        <button class="ghost-btn" id="addFolder"></button>
+      </div>
+    </aside>
+    <div class="wall-climber-wrap" id="wallClimber"></div>
+
+    <main class="lib-main" id="libMain">
+      <div class="lib-top drag">
+        <div class="sort no-drag">
+          <span class="sort-label">Sort</span>
+          <button class="sort-btn" id="sortBtn" aria-haspopup="menu"><span id="sortVal">Recently read</span></button>
+          <select id="sort" class="sort-list" tabindex="-1" aria-hidden="true">
+            <option value="recent">Recently read</option>
+            <option value="added">Recently added</option>
+            <option value="title">Title</option>
+            <option value="author">Author</option>
+            <option value="progress">Progress</option><option value="rating">Rating</option>
+            <option value="custom">My order</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="scheduleSlot" class="schedule-slot" role="region" aria-label="Schedule" hidden></div>
+      <section id="translationSlot" aria-labelledby="translationTitle" translate="no" hidden>
+        <div class="tr-wrap">
+          <header class="tr-heading">
+            <div><h1 id="translationTitle">翻译</h1><p>查一个词，或读懂一整段。</p></div>
+            <button id="trGoSettings" class="ghost-btn" type="button" aria-controls="trSettings">API 设置</button>
+          </header>
+          <form class="tr-card" id="trLookup">
+            <label for="trInput">原文</label>
+            <textarea id="trInput" maxlength="2000" rows="4" placeholder="粘贴单词、短语或句子…" spellcheck="false"></textarea>
+            <div class="tr-actions">
+              <button id="trRun" class="solid-btn" type="submit">查词 / 翻译</button>
+              <button class="ghost-btn" id="trClear" type="button">清空</button>
+              <span class="tr-hint" id="trRoute">单词查词典，短语和句子用 AI</span>
+            </div>
+            <div class="tr-output" id="trOutput" hidden>
+              <div class="tr-actions"><strong id="trSource"></strong><button class="ghost-btn" id="trCopy" type="button" hidden>复制</button></div>
+              <div id="trResult" role="status" aria-live="polite"></div>
+            </div>
+          </form>
+          <details class="tr-card" id="trSettings">
+            <summary>API 设置 <span class="tr-hint" id="trConfigured"></span></summary>
+            <form id="trApiForm" autocomplete="off">
+              <label for="trEndpoint">API 地址</label>
+              <input id="trEndpoint" type="text" inputmode="url" spellcheck="false" maxlength="500" placeholder="https://api.deepseek.com" required />
+              <p class="tr-hint">支持兼容 Chat Completions 的服务。可填写基础地址，也可填完整接口地址。</p>
+              <div class="tr-fields">
+                <div><label for="trModel">模型</label><input id="trModel" spellcheck="false" maxlength="180" required /></div>
+                <div><label for="trKey">API 密钥</label><input id="trKey" type="password" autocomplete="new-password" spellcheck="false" maxlength="1024" /></div>
+              </div>
+              <label for="trInstructions">AI 翻译要求<span class="tr-hint">（选填）</span></label>
+              <textarea id="trInstructions" rows="2" maxlength="1000" placeholder="例如：译成自然中文，保留专有名词。"></textarea>
+              <p class="tr-hint">「测试连接」只发送固定试句，不保存配置。保存后同时用于这里和书内的 AI 翻译。</p>
+              <div class="tr-actions">
+                <button id="trTest" class="ghost-btn" type="button">测试连接</button>
+                <button id="trSave" class="solid-btn" type="submit">保存设置</button>
+              </div>
+              <p id="trApiStatus" class="tr-status" role="status" aria-live="polite"></p>
+            </form>
+          </details>
+          <details class="tr-card tr-rules">
+            <summary>查看查词与翻译规则</summary>
+            <ul>
+              <li>单词先查离线词典，未找到才查在线词典；都没找到时，不自动用 AI。</li>
+              <li>短语和句子直接用 AI；译文会按你填写的「AI 翻译要求」生成。</li>
+              <li>书内划词规则不变。手动点「翻译」仍可让 AI 处理所选文字。</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <div class="lib-scroll" id="libScroll">
+        <section class="hero" id="hero" hidden>
+          <div class="hero-content" id="heroContent"></div>
+          <div class="hero-art" id="heroArt"></div>
+        </section>
+
+        <header class="lib-heading">
+          <h1 id="viewTitle">Library</h1>
+          <span class="count" id="viewCount"></span>
+          <label class="search">
+            <span id="searchIcon"></span>
+            <input id="search" type="search" placeholder="Search titles &amp; authors" spellcheck="false" />
+          </label>
+          <label class="search set-search">
+            <span id="setSearchIcon"></span>
+            <input id="setSearch" type="search" placeholder="Search settings" spellcheck="false" />
+          </label>
+        </header>
+        <div class="heading-ornament" id="headingOrnament"></div>
+
+        <div class="rooms" id="rooms"></div>
+        <div class="grid" id="grid"></div>
+
+        <div class="settings" id="settingsPanel" hidden></div>
+        <div class="settings" id="statsPanel" hidden></div>
+        <div class="settings commonplace" id="commonplacePanel" hidden></div>
+
+        <div class="empty" id="empty" hidden>
+          <div class="empty-art" id="emptyArt"></div>
+          <h2 id="emptyTitle">Your library awaits</h2>
+          <p id="emptyText">Drop books anywhere on this page (EPUB, Kindle, PDF, comics or FB2), or add them from a folder.</p>
+          <div class="empty-actions" id="emptyActions">
+            <button class="solid-btn" data-action="add-books">Add books</button>
+            <button class="ghost-btn" data-action="add-folder">Add a folder</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ============ READER ============ -->
+  <section id="reader" class="view">
+    <header class="reader-bar drag">
+      <div class="bar-left">
+        <button class="icon-btn" id="rBack" title="Back to library (Esc)"></button>
+        <button class="icon-btn" id="rToc" title="Contents &amp; notes (T)"></button>
+        <div class="back-pill" id="backPill" hidden>
+          <button data-back title="Back to where you were reading" aria-label="Back to where you were reading">↩ <span></span></button>
+          <button data-back-x aria-label="Stay here">×</button>
+        </div>
+      </div>
+      <div class="bar-title">
+        <div class="r-title" id="rTitle"></div>
+        <div class="r-author" id="rAuthor"></div>
+      </div>
+      <div class="bar-right">
+        <button class="icon-btn" id="rSearch" title="Search this book (Ctrl F)"></button>
+        <button class="icon-btn" id="rListen" title="Read aloud (R)"></button>
+        <button class="icon-btn" id="rBookmark" title="Bookmark this page (B)"></button>
+        <button class="icon-btn" id="rType" title="Reading settings"></button>
+        <button class="icon-btn" id="rFull" title="Full screen (F11)"></button>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <div class="reader-vine-wrap br" id="vineBR"></div>
+      <button class="turn prev" id="rPrev" aria-label="Previous page"></button>
+      <div class="viewer-wrap">
+        <div id="viewer"></div>
+      </div>
+      <!-- Outside the viewer, so it stays put while the page is nudged on a turn. -->
+      <div class="gutter" aria-hidden="true"></div>
+      <div class="page-edges left" id="edgeL" aria-hidden="true"></div>
+      <div class="page-edges right" id="edgeR" aria-hidden="true"></div>
+      <div class="ribbons" id="ribbons"></div>
+      <button class="catchword" id="catchword" hidden></button>
+      <button class="turn next" id="rNext" aria-label="Next page"></button>
+      <div class="r-loading" id="rLoading"><div class="loading-bloom" id="loadingBloom"></div><span>Opening…</span></div>
+    </div>
+
+    <footer class="reader-foot">
+      <span class="r-chapter" id="rChapter"></span>
+      <input type="range" id="rProgress" min="0" max="1000" value="0" aria-label="Position in book" />
+      <div class="scrub-tip" id="scrubTip" hidden></div>
+      <span class="r-percent" id="rPercent"></span>
+    </footer>
+
+    <aside class="drawer" id="drawer">
+      <div class="drawer-tabs">
+        <button class="tab is-active" data-tab="toc">Contents</button>
+        <button class="tab" data-tab="marks">Notes &amp; marks</button>
+        <button class="tab" data-tab="search">Search</button>
+      </div>
+      <div class="drawer-body">
+        <ol class="toc-list" id="tocList"></ol>
+        <div class="marks-list" id="marksList" hidden></div>
+        <div class="search-panel" id="searchPanel" hidden>
+          <label class="search book-search"><span id="bookSearchIcon"></span><input id="bookSearch" type="search" placeholder="Find in this book" spellcheck="false" /></label>
+          <div class="search-status" id="searchStatus"></div>
+          <ol class="search-results" id="searchResults"></ol>
+        </div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="popover" id="typePop" hidden>
+      <div class="pop-row">
+        <span class="pop-label">Size</span>
+        <div class="seg size">
+          <button id="fontDown" aria-label="Smaller text">A</button>
+          <span id="fontSizeVal">100%</span>
+          <button id="fontUp" aria-label="Larger text">A</button>
+        </div>
+      </div>
+      <div class="faces" id="fontChips"></div>
+      <div class="pop-row">
+        <span class="pop-label">Spacing<em id="lhVal"></em></span>
+        <div class="seg" id="lhChips"></div>
+      </div>
+      <div class="pop-row">
+        <span class="pop-label">Margins<em id="marginVal"></em></span>
+        <div class="seg" id="marginChips"></div>
+      </div>
+      <div class="pop-row">
+        <span class="pop-label">Layout<em id="layoutVal"></em></span>
+        <div class="seg" id="layoutChips"></div>
+      </div>
+      <div class="pop-rule"></div>
+      <div class="pop-row">
+        <span class="pop-label">Paper<em id="themeVal"></em></span>
+        <div class="seg paper" id="themeSwatches"></div>
+      </div>
+      <button class="pop-more" id="moreSettings">All settings…</button>
+    </div>
+
+    <div class="tts-bar" id="ttsBar" hidden>
+      <button class="icon-btn" id="ttsPlay" title="Pause (R)"></button>
+      <div class="tts-rate"><button id="ttsSlower" aria-label="Slower">−</button><span id="ttsRateVal">1×</span><button id="ttsFaster" aria-label="Faster">+</button></div>
+      <button class="tts-sleep" id="ttsSleep" title="Sleep timer: stop reading after a while"></button>
+      <button class="icon-btn" id="ttsStop" title="Stop reading aloud"></button>
+    </div>
+    <div class="note-pop" id="notePop" hidden></div>
+
+    <div class="sel-bar" id="selBar" hidden>
+      <button class="hl-dot" data-color="rose" title="Rose highlight"></button>
+      <button class="hl-dot" data-color="sage" title="Sage highlight"></button>
+      <button class="hl-dot" data-color="ochre" title="Ochre highlight"></button>
+      <span class="sel-sep"></span>
+      <button class="sel-btn" data-act="who" title="Where you’ve met this character before">Who?</button>
+      <button class="sel-btn" data-act="define">Define</button>
+      <button class="sel-btn" data-act="translate" title="Translate with DeepSeek">翻译</button>
+      <button class="sel-btn" data-act="note">Note</button>
+      <button class="sel-btn" data-act="copy">Copy</button>
+    </div>
+  </section>
+
+  <!-- ============ SHARED ============ -->
+  <div class="select-bar" id="selectBar" hidden></div>
+  <div class="drop-zone" id="dropZone" hidden>
+    <div class="drop-card">
+      <div id="dropArt"></div>
+      <p>Let go to add these books to your library</p>
+    </div>
+  </div>
+
+  <div class="menu" id="menu" hidden></div>
+
+  <div class="modal-back" id="modalBack" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <section class="finished" id="finished" hidden aria-label="Finished"></section>
+  <div class="lightbox" id="lightbox" hidden tabindex="-1" role="dialog" aria-label="Picture"></div>
+
+  <script src="locale-zh.js"></script>
+  <script src="locale.js"></script>
+  <script src="ornaments.js"></script>
+  <script src="painted.js"></script>
+  <script src="series.js"></script>
+  <script src="ui.js"></script>
+  <script src="page-curl.js"></script>
+  <script src="reader.js"></script>
+  <script src="reader-extras.js"></script>
+  <script src="who.js"></script>
+  <script src="reader-nav.js"></script>
+  <script src="lightbox.js"></script>
+  <script src="settings.js"></script>
+  <script src="journal.js"></script>
+  <script src="quote-list.js"></script>
+  <script src="quotes.js"></script>
+  <script src="translation-panel.js"></script>
+  <script src="library.js"></script>
+  <script src="finished.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+/* Embedded calendar: matching Book chrome, independent of saved event colors. */
+.embedded-schedule {
+  color-scheme: light;
+  --bg: #f5eff9;
+  --default-background: linear-gradient(155deg, #eee5f7, #fbf8fd 62%, #f3edf9);
+  --panel: #fffafd;
+  --surface: #fffafd;
+  --surface-low: #f5eef9;
+  --line: #ded3e9;
+  --grid-line: rgba(80, 53, 110, .13);
+  --text: #382a49;
+  --muted: #655570;
+  --accent: #694b99;
+  --accent-strong: #56377f;
+  --accent-soft: #eee4f7;
+  --lift: 0 12px 34px rgba(51, 32, 77, .18);
+}
+.embedded-schedule::before { background: none; }
+.embedded-schedule:has(.wallpaper:not([hidden]))::before {
+  background: rgba(250, 245, 253, .82);
+}
+.embedded-schedule .wallpaper::before { filter: blur(46px); }
+.embedded-schedule .topbar {
+  background: rgba(250, 246, 253, .94);
+  border-bottom-color: var(--line);
+}
+.embedded-schedule :is(.brand-title, .month-row, .dnum, .list-title, .detail-title, .qc-title, .empty-state b) {
+  color: var(--text);
+}
+.embedded-schedule :is(.icon-btn, .pill, .weekday, .dlunar, .list-time, .list-note, .list-day-title, .hour-label, .gutter-head, .empty-state, .qc-label, .qc-time-text, .qc-line, .qc-close) {
+  color: var(--muted);
+  text-shadow: none;
+}
+.embedded-schedule .qc-title::placeholder { color: var(--muted); }
+.embedded-schedule :is(svg.caret, .qc-caret, .detail-caret) { stroke: var(--muted); }
+.embedded-schedule :is(.pill, .add-btn, .segmented, .list-row, .search-bar) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.embedded-schedule :is(.icon-btn, .pill, .add-btn, .list-row, .qc-close, .qc-line, .detail-remind):hover,
+.embedded-schedule :is(.segmented button.active, .mp-cell.view, .qc-remind-menu button.selected) {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.embedded-schedule :is(.add-btn, .segmented button, .mp-nav button, .mp-cell, .search-bar input, .qc-remind-trigger, .qc-remind-menu button, .qc-time-editor input, .detail-time, .detail-remind, .detail-actions .icon-btn, .settings-caption) {
+  color: var(--muted);
+}
+.embedded-schedule :is(.segmented button:hover, .mp-nav button:hover, .mp-cell:hover, .qc-remind-trigger:hover, .qc-remind-trigger.open, .qc-remind-menu button:hover, .detail-actions .icon-btn:hover) {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+.embedded-schedule :is(.today-tile, .day-head.today .dnum-inner, .mp-cell.today, .btn.primary, .settings-primary, .settings-switch:checked) {
+  color: #fff;
+  background: var(--accent);
+  border-color: transparent;
+  text-shadow: none;
+  box-shadow: none;
+}
+.embedded-schedule :is(.btn.primary:hover, .settings-primary:hover) { background: var(--accent-strong); color: #fff; }
+.embedded-schedule :is(.calendar, .list-view) { background: rgba(255, 252, 255, .5); }
+.embedded-schedule .cal-head { background: rgba(246, 239, 251, .82); }
+.embedded-schedule .gutter { background: rgba(237, 227, 247, .58); border-right-color: var(--grid-line); }
+.embedded-schedule .day-col {
+  border-left-color: var(--grid-line);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 63px, var(--grid-line) 63px 64px);
+}
+.embedded-schedule .day-col.weekend { background-color: rgba(183, 156, 213, .09); }
+.embedded-schedule .day-col:hover { background-color: rgba(183, 156, 213, .16); }
+.embedded-schedule .draft { color: var(--accent-strong); }
+.embedded-schedule .nowline { border-top-color: #b73e57; }
+.embedded-schedule .nowline::before { background: #b73e57; }
+.embedded-schedule :is(.month-picker, .quick-create, .qc-remind-menu, .modal, .settings-dialog, .toast) {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+  box-shadow: var(--lift);
+  color-scheme: light;
+}
+.embedded-schedule :is(.settings-section, .settings-preview, .settings-btn:not(.settings-primary), .settings-thumbnail, .qc-remind-trigger,
+  .detail-remind, .qc-time-editor input, .field input, .field textarea, .btn:not(.primary):not(.danger), .settings-number input) {
+  background: var(--surface-low);
+  color: var(--text);
+  border-color: var(--line);
+  color-scheme: light;
+}
+.embedded-schedule :is(.mp-weekdays, .mp-cell.outside) { color: var(--muted); }
+.embedded-schedule :is(.settings-section h3, .settings-dialog .settings-close, .help-list b) { color: var(--accent-strong); }
+.embedded-schedule :is(.settings-section .settings-error, .form-error, .btn.danger) { color: #9b2645; }
+.embedded-schedule .btn.danger:hover { color: #9b2645; background: #fae7ed; }
+.embedded-schedule :is(.settings-btn:not(.settings-primary), .settings-thumbnail, .btn:not(.primary):not(.danger)):hover {
+  background: var(--accent-soft);
+}
+.embedded-schedule .settings-switch:not(:checked) { background: #d7c8e4; }
+.embedded-schedule :is(.qc-title, .qc-time-editor input, .field input, .field textarea):focus {
+  border-color: var(--accent);
+}
+.embedded-schedule :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+/* The embedded pane inherits the resolved Book theme via its narrow preload. */
+.embedded-schedule[data-theme-pending] { visibility: hidden; }
+
+.embedded-schedule[data-theme="dusk"] {
+  color-scheme: dark;
+  --bg: #16181f;
+  --default-background: linear-gradient(160deg, #1e222b, #16181f 64%, #191c25);
+  --surface: #242832;
+  --surface-low: #2a2f3b;
+  --line: #383d4a;
+  --grid-line: rgba(204, 214, 236, .13);
+  --text: #edf0f7;
+  --muted: #afb8ca;
+  --accent: #a995da;
+  --accent-strong: #e2d6ff;
+  --accent-soft: #333044;
+  --lift: 0 14px 40px rgba(0, 0, 0, .36);
+}
+.embedded-schedule[data-theme="dusk"]:has(.wallpaper:not([hidden]))::before {
+  background: rgba(19, 22, 30, .84);
+}
+.embedded-schedule[data-theme="dusk"] :is(.topbar, .cal-head) {
+  background: rgba(34, 38, 48, .94);
+}
+.embedded-schedule[data-theme="dusk"] :is(.calendar, .list-view) {
+  background: rgba(19, 21, 27, .40);
+}
+.embedded-schedule[data-theme="dusk"] .gutter { background: rgba(32, 37, 48, .72); }
+.embedded-schedule[data-theme="dusk"] .day-col.weekend { background-color: rgba(173, 188, 221, .035); }
+.embedded-schedule[data-theme="dusk"] .day-col:hover { background-color: rgba(173, 188, 221, .075); }
+.embedded-schedule[data-theme="dusk"] :is(.today-tile, .day-head.today .dnum-inner, .mp-cell.today, .btn.primary, .settings-primary, .settings-switch:checked) {
+  background: #65508f;
+  color: #fff;
+}
+.embedded-schedule[data-theme="dusk"] :is(.btn.primary:hover, .settings-primary:hover) { background: #765ca9; }
+.embedded-schedule[data-theme="dusk"] :is(.month-picker, .quick-create, .qc-remind-menu, .modal, .settings-dialog, .toast, .qc-time-editor input, .field input, .field textarea, .settings-number input) {
+  color-scheme: dark;
+}
+.embedded-schedule[data-theme="dusk"] :is(.settings-section .settings-error, .form-error, .btn.danger) { color: #ffaac0; }
+.embedded-schedule[data-theme="dusk"] .btn.danger:hover { background: #482b3a; }
+.embedded-schedule[data-theme="dusk"] .nowline { border-top-color: #f0879b; }
+.embedded-schedule[data-theme="dusk"] .nowline::before { background: #f0879b; }
+.embedded-schedule[data-theme="dusk"] .settings-switch:not(:checked) { background: #515968; }
+.embedded-schedule .dnum { text-shadow: none; }
+
+/* Event categories are bright enough to distinguish, not entire bright slabs. */
+[data-event-color="lilac"] { --event-tone: #7752a5; --event-fill: #e9def5; --event-ink: #342447; }
+[data-event-color="mist"] { --event-tone: #44739e; --event-fill: #e0ecf8; --event-ink: #19334b; }
+[data-event-color="pine"] { --event-tone: #387a62; --event-fill: #deeee7; --event-ink: #17392d; }
+[data-event-color="amber"] { --event-tone: #986923; --event-fill: #f6e8cd; --event-ink: #4b3415; }
+[data-theme="dusk"] [data-event-color="lilac"] { --event-tone: #b89add; --event-fill: #3a2e4e; --event-ink: #f3e9ff; }
+[data-theme="dusk"] [data-event-color="mist"] { --event-tone: #83adda; --event-fill: #273d55; --event-ink: #e6f2ff; }
+[data-theme="dusk"] [data-event-color="pine"] { --event-tone: #7fc5a8; --event-fill: #234239; --event-ink: #e2fbef; }
+[data-theme="dusk"] [data-event-color="amber"] { --event-tone: #e3b86d; --event-fill: #4a3822; --event-ink: #fff2d5; }
+.embedded-schedule .ev[data-event-color] {
+  background: var(--event-fill);
+  color: var(--event-ink);
+  border: 1px solid color-mix(in srgb, var(--event-tone) 35%, var(--event-fill));
+  border-inline-start: 3px solid var(--event-tone);
+  box-shadow: none;
+}
+.embedded-schedule .ev[data-event-color] :is(.ev-title, .ev-time, .ev-title-input) {
+  color: inherit;
+  caret-color: currentColor;
+  text-shadow: none;
+}
+.embedded-schedule :is(.list-dot, .detail-dot)[data-event-color] { background: var(--event-tone); }
+.event-color-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-block: 8px 13px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.event-color-field::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--event-tone, var(--accent));
+}
+.event-color-field select {
+  min-width: 95px;
+  padding: 6px 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
