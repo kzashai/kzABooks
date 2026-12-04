@@ -35,6 +35,8 @@ python scripts/import-ecdict.py "C:\path\to\ecdict.csv"
 
 kzABooks 基于 [TheGreatAion 的 AionBooks](https://github.com/TheGreatAion/aion-books)，保留上游作者署名和 [MIT 许可证](LICENSE)。kzA Yan 增加了日程和翻译入口，并调整了阅读器主题与界面。日程由 kzA Yan 使用 Codex 辅助开发，采用常见的周历布局；这是独立项目，不与任何日历服务关联。
 
+kzABooks 中由 kzA Yan 有权授权的新增和修改内容，也按 MIT 许可证发布。上游和第三方组件保留各自的版权声明与许可。
+
 各组件、词库及字体的来源和适用许可见 [第三方声明](THIRD-PARTY-NOTICES.md)。
 
 ## 测试
